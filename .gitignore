@@ -1,0 +1,22 @@
+
+# Compiled executables
+*.exe
+*.out
+*.o
+
+# Object and debug files
+*.obj
+*.pdb
+*.ilk
+
+# VS Code workspace settings
+.vscode/
+
+# Temporary files
+*.tmp
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
