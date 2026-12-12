@@ -4,6 +4,7 @@
 #include <string>
 #include "../include/Graph.h"
 #include "../include/LinkedList.h"
+#include "../include/BST.h"
 
 using namespace std;
 
@@ -30,6 +31,8 @@ void displayMenu() {
     cout << "9. View Simulation History\n";
     cout << "10. Delete Simulation Record\n";
     cout << "11. Clear All Simulation History\n";
+    cout << "12. Display BST Records\n";
+    cout << "13. Search Simulation Record (BST)\n";
     cout << "0. Exit\n";
     cout << "=======================================\n";
     cout << "Enter your choice: ";
@@ -43,9 +46,9 @@ void clearInput() {
 
 int main() {
 
-    Graph economicGraph;
-    LinkedList simulationHistory;
-
+ Graph economicGraph;
+LinkedList simulationHistory;
+BST simulationIndex;
     // Predefined economic sectors
     economicGraph.addSector(1, "Energy");
     economicGraph.addSector(2, "Transportation");
@@ -237,7 +240,15 @@ int main() {
                     break;
                 }
 
-                simulationHistory.addRecord(record);
+               SimulationRecord existingRecord;
+
+if (simulationIndex.search(record.id, existingRecord)) {
+    cout << "\nRecord ID already exists. Use a different ID.\n";
+    break;
+}
+
+simulationHistory.addRecord(record);
+simulationIndex.insert(record);
                 break;
             }
 
@@ -261,7 +272,8 @@ int main() {
                     break;
                 }
 
-                simulationHistory.deleteRecord(id);
+              simulationHistory.deleteRecord(id);
+simulationIndex.remove(id);
                 break;
             }
 
@@ -283,6 +295,47 @@ int main() {
                 break;
             }
 
+            // Display all BST records
+case 12:
+
+    simulationIndex.display();
+
+    break;
+
+
+// Search for a record using BST
+case 13: {
+
+    int id;
+    SimulationRecord result;
+
+    cout << "\nEnter record ID to search: ";
+
+    if (!(cin >> id)) {
+        clearInput();
+        cout << "Invalid ID!\n";
+        break;
+    }
+
+    if (simulationIndex.search(id, result)) {
+
+        cout << "\nRecord found!\n";
+
+        cout << "\nRecord ID: " << result.id;
+        cout << "\nScenario: " << result.scenarioName;
+        cout << "\nAffected Sector: " << result.affectedSector;
+        cout << "\nInitial Shock: " << result.initialShock << "%";
+        cout << "\nAffected Sectors: " << result.affectedSectors;
+
+        cout << "\n";
+
+    }
+    else {
+        cout << "\nRecord not found.\n";
+    }
+
+    break;
+}
             case 0:
                 cout << "\nThank you for using ShockWise!\n";
                 break;
