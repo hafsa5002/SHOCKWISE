@@ -6,6 +6,7 @@
 #include "../include/LinkedList.h"
 #include "../include/BST.h"
 #include "../include/Queue.h"
+#include "../include/Stack.h"
 
 using namespace std;
 
@@ -39,6 +40,9 @@ void displayMenu()
     cout << "14. Add Simulation Request to Queue\n";
     cout << "15. Process Next Simulation Request\n";
     cout << "16. View Pending Simulation Requests\n";
+    cout << "17. View Processed Requests (Stack)\n";
+    cout << "18. Retrieve Most Recently Processed Request\n";
+    cout << "19. View Stack Size\n";
     cout << "0. Exit\n";
     cout << "=======================================\n";
     cout << "Enter your choice: ";
@@ -54,10 +58,11 @@ void clearInput()
 int main()
 {
 
-    Graph economicGraph;
-    LinkedList simulationHistory;
-    BST simulationIndex;
-    Queue simulationQueue;
+Graph economicGraph;
+LinkedList simulationHistory;
+BST simulationIndex;
+Queue simulationQueue;
+Stack processedStack;
     // Predefined economic sectors
     economicGraph.addSector(1, "Energy");
     economicGraph.addSector(2, "Transportation");
@@ -440,6 +445,8 @@ int main()
 
                 cout << "Affected Sectors: "
                      << request.affectedSectors << "\n";
+                  
+                     processedStack.push(request);
 
                 cout << "\nRequest has been removed from pending queue.\n";
             }
@@ -454,6 +461,39 @@ int main()
             simulationQueue.display();
 
             break;
+
+            case 17:
+
+    processedStack.display();
+
+    break;
+
+
+case 18: {
+
+    SimulationRecord request;
+
+    if (processedStack.pop(request)) {
+
+        cout << "\n===== MOST RECENTLY PROCESSED REQUEST =====\n";
+
+        cout << "Request ID: " << request.id << "\n";
+        cout << "Scenario: " << request.scenarioName << "\n";
+        cout << "Affected Sector: " << request.affectedSector << "\n";
+        cout << "Initial Shock: " << request.initialShock << "%\n";
+        cout << "Affected Sectors: " << request.affectedSectors << "\n";
+    }
+
+    break;
+}
+
+
+case 19:
+
+    cout << "\nTotal processed requests in stack: "
+         << processedStack.getCount() << "\n";
+
+    break;
         case 0:
             cout << "\nThank you for using ShockWise!\n";
             break;
