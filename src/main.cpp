@@ -5,11 +5,13 @@
 #include "../include/Graph.h"
 #include "../include/LinkedList.h"
 #include "../include/BST.h"
+#include "../include/Queue.h"
 
 using namespace std;
 
 // Display application header
-void displayHeader() {
+void displayHeader()
+{
     cout << "\n";
     cout << "===============================================\n";
     cout << "                 SHOCKWISE\n";
@@ -18,7 +20,8 @@ void displayHeader() {
 }
 
 // Display main menu
-void displayMenu() {
+void displayMenu()
+{
     cout << "\n============== MAIN MENU ==============\n";
     cout << "1. Display Economic Sectors\n";
     cout << "2. Add Economic Sector\n";
@@ -33,22 +36,28 @@ void displayMenu() {
     cout << "11. Clear All Simulation History\n";
     cout << "12. Display BST Records\n";
     cout << "13. Search Simulation Record (BST)\n";
+    cout << "14. Add Simulation Request to Queue\n";
+    cout << "15. Process Next Simulation Request\n";
+    cout << "16. View Pending Simulation Requests\n";
     cout << "0. Exit\n";
     cout << "=======================================\n";
     cout << "Enter your choice: ";
 }
 
 // Clear invalid input
-void clearInput() {
+void clearInput()
+{
     cin.clear();
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
 }
 
-int main() {
+int main()
+{
 
- Graph economicGraph;
-LinkedList simulationHistory;
-BST simulationIndex;
+    Graph economicGraph;
+    LinkedList simulationHistory;
+    BST simulationIndex;
+    Queue simulationQueue;
     // Predefined economic sectors
     economicGraph.addSector(1, "Energy");
     economicGraph.addSector(2, "Transportation");
@@ -71,277 +80,386 @@ BST simulationIndex;
 
     displayHeader();
 
-    do {
+    do
+    {
 
         displayMenu();
 
-        if (!(cin >> choice)) {
+        if (!(cin >> choice))
+        {
             cout << "Invalid input! Enter a number.\n";
             clearInput();
             choice = -1;
             continue;
         }
 
-        switch (choice) {
+        switch (choice)
+        {
 
-            case 1:
-                cout << "\nEconomic Sectors:\n";
-                economicGraph.displayGraph();
-                break;
+        case 1:
+            cout << "\nEconomic Sectors:\n";
+            economicGraph.displayGraph();
+            break;
 
-            case 2: {
-                int id;
-                string name;
+        case 2:
+        {
+            int id;
+            string name;
 
-                cout << "Enter sector ID: ";
+            cout << "Enter sector ID: ";
 
-                if (!(cin >> id)) {
-                    clearInput();
-                    cout << "Invalid ID!\n";
-                    break;
-                }
-
-                cout << "Enter sector name (one word): ";
-                cin >> name;
-
-                economicGraph.addSector(id, name);
+            if (!(cin >> id))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
                 break;
             }
 
-            case 3: {
-                int source, destination;
-                double coefficient;
+            cout << "Enter sector name (one word): ";
+            cin >> name;
 
-                cout << "Enter source sector ID: ";
+            economicGraph.addSector(id, name);
+            break;
+        }
 
-                if (!(cin >> source)) {
-                    clearInput();
-                    cout << "Invalid ID!\n";
-                    break;
-                }
+        case 3:
+        {
+            int source, destination;
+            double coefficient;
 
-                cout << "Enter destination sector ID: ";
+            cout << "Enter source sector ID: ";
 
-                if (!(cin >> destination)) {
-                    clearInput();
-                    cout << "Invalid ID!\n";
-                    break;
-                }
-
-                cout << "Enter dependency coefficient (0-1): ";
-
-                if (!(cin >> coefficient)) {
-                    clearInput();
-                    cout << "Invalid coefficient!\n";
-                    break;
-                }
-
-                economicGraph.addDependency(
-                    source, destination, coefficient
-                );
+            if (!(cin >> source))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
                 break;
             }
 
-            case 4:
-                economicGraph.displayGraph();
-                break;
+            cout << "Enter destination sector ID: ";
 
-            case 5: {
-                int id;
-
-                cout << "Enter starting sector ID: ";
-
-                if (!(cin >> id)) {
-                    clearInput();
-                    cout << "Invalid ID!\n";
-                    break;
-                }
-
-                economicGraph.BFS(id);
+            if (!(cin >> destination))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
                 break;
             }
 
-            case 6: {
-                int id;
+            cout << "Enter dependency coefficient (0-1): ";
 
-                cout << "Enter starting sector ID: ";
-
-                if (!(cin >> id)) {
-                    clearInput();
-                    cout << "Invalid ID!\n";
-                    break;
-                }
-
-                economicGraph.DFS(id);
+            if (!(cin >> coefficient))
+            {
+                clearInput();
+                cout << "Invalid coefficient!\n";
                 break;
             }
 
-            case 7: {
-                int id;
-                double magnitude;
+            economicGraph.addDependency(
+                source, destination, coefficient);
+            break;
+        }
 
-                cout << "Enter initial sector ID: ";
+        case 4:
+            economicGraph.displayGraph();
+            break;
 
-                if (!(cin >> id)) {
-                    clearInput();
-                    cout << "Invalid ID!\n";
-                    break;
-                }
+        case 5:
+        {
+            int id;
 
-                cout << "Enter shock magnitude (%): ";
+            cout << "Enter starting sector ID: ";
 
-                if (!(cin >> magnitude)) {
-                    clearInput();
-                    cout << "Invalid magnitude!\n";
-                    break;
-                }
-
-                economicGraph.propagateShock(id, magnitude);
+            if (!(cin >> id))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
                 break;
             }
 
-            // Add a sample history record
-            case 8: {
-                SimulationRecord record;
+            economicGraph.BFS(id);
+            break;
+        }
 
-                cout << "\n--- ADD TEST SIMULATION RECORD ---\n";
+        case 6:
+        {
+            int id;
 
-                cout << "Enter record ID: ";
-                if (!(cin >> record.id)) {
-                    clearInput();
-                    cout << "Invalid ID!\n";
-                    break;
-                }
+            cout << "Enter starting sector ID: ";
 
-                cout << "Enter scenario name: ";
-                getline(cin >> ws, record.scenarioName);
-
-                cout << "Enter affected sector: ";
-                getline(cin >> ws, record.affectedSector);
-
-                cout << "Enter initial shock percentage: ";
-                if (!(cin >> record.initialShock)) {
-                    clearInput();
-                    cout << "Invalid shock value!\n";
-                    break;
-                }
-
-                cout << "Enter number of affected sectors: ";
-                if (!(cin >> record.affectedSectors)) {
-                    clearInput();
-                    cout << "Invalid number!\n";
-                    break;
-                }
-
-                if (record.id <= 0 ||
-                    record.initialShock < 0 ||
-                    record.affectedSectors < 0) {
-                    cout << "Values must be non-negative and ID must be positive.\n";
-                    break;
-                }
-
-               SimulationRecord existingRecord;
-
-if (simulationIndex.search(record.id, existingRecord)) {
-    cout << "\nRecord ID already exists. Use a different ID.\n";
-    break;
-}
-
-simulationHistory.addRecord(record);
-simulationIndex.insert(record);
+            if (!(cin >> id))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
                 break;
             }
 
-            // Display all history records
-            case 9:
-                cout << "\nTotal records: "
-                     << simulationHistory.getCount() << "\n";
+            economicGraph.DFS(id);
+            break;
+        }
 
-                simulationHistory.displayHistory();
-                break;
+        case 7:
+        {
+            int id;
+            double magnitude;
 
-            // Delete one record
-            case 10: {
-                int id;
+            cout << "Enter initial sector ID: ";
 
-                cout << "Enter record ID to delete: ";
-
-                if (!(cin >> id)) {
-                    clearInput();
-                    cout << "Invalid ID!\n";
-                    break;
-                }
-
-              simulationHistory.deleteRecord(id);
-simulationIndex.remove(id);
+            if (!(cin >> id))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
                 break;
             }
 
-            // Clear all history
-            case 11: {
-                char confirm;
+            cout << "Enter shock magnitude (%): ";
 
-                cout << "Are you sure you want to delete ALL history? (Y/N): ";
-                cin >> confirm;
-
-                if (confirm == 'Y' || confirm == 'y') {
-                    simulationHistory.clear();
-                    cout << "All simulation history cleared.\n";
-                }
-                else {
-                    cout << "Operation cancelled.\n";
-                }
-
+            if (!(cin >> magnitude))
+            {
+                clearInput();
+                cout << "Invalid magnitude!\n";
                 break;
             }
+
+            economicGraph.propagateShock(id, magnitude);
+            break;
+        }
+
+        // Add a sample history record
+        case 8:
+        {
+            SimulationRecord record;
+
+            cout << "\n--- ADD TEST SIMULATION RECORD ---\n";
+
+            cout << "Enter record ID: ";
+            if (!(cin >> record.id))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
+                break;
+            }
+
+            cout << "Enter scenario name: ";
+            getline(cin >> ws, record.scenarioName);
+
+            cout << "Enter affected sector: ";
+            getline(cin >> ws, record.affectedSector);
+
+            cout << "Enter initial shock percentage: ";
+            if (!(cin >> record.initialShock))
+            {
+                clearInput();
+                cout << "Invalid shock value!\n";
+                break;
+            }
+
+            cout << "Enter number of affected sectors: ";
+            if (!(cin >> record.affectedSectors))
+            {
+                clearInput();
+                cout << "Invalid number!\n";
+                break;
+            }
+
+            if (record.id <= 0 ||
+                record.initialShock < 0 ||
+                record.affectedSectors < 0)
+            {
+                cout << "Values must be non-negative and ID must be positive.\n";
+                break;
+            }
+
+            SimulationRecord existingRecord;
+
+            if (simulationIndex.search(record.id, existingRecord))
+            {
+                cout << "\nRecord ID already exists. Use a different ID.\n";
+                break;
+            }
+
+            simulationHistory.addRecord(record);
+            simulationIndex.insert(record);
+            break;
+        }
+
+        // Display all history records
+        case 9:
+            cout << "\nTotal records: "
+                 << simulationHistory.getCount() << "\n";
+
+            simulationHistory.displayHistory();
+            break;
+
+        // Delete one record
+        case 10:
+        {
+            int id;
+
+            cout << "Enter record ID to delete: ";
+
+            if (!(cin >> id))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
+                break;
+            }
+
+            simulationHistory.deleteRecord(id);
+            simulationIndex.remove(id);
+            break;
+        }
+
+        // Clear all history
+        case 11:
+        {
+            char confirm;
+
+            cout << "Are you sure you want to delete ALL history? (Y/N): ";
+            cin >> confirm;
+
+            if (confirm == 'Y' || confirm == 'y')
+            {
+                simulationHistory.clear();
+                cout << "All simulation history cleared.\n";
+            }
+            else
+            {
+                cout << "Operation cancelled.\n";
+            }
+
+            break;
+        }
 
             // Display all BST records
-case 12:
+        case 12:
 
-    simulationIndex.display();
+            simulationIndex.display();
 
-    break;
+            break;
 
+        // Search for a record using BST
+        case 13:
+        {
 
-// Search for a record using BST
-case 13: {
+            int id;
+            SimulationRecord result;
 
-    int id;
-    SimulationRecord result;
+            cout << "\nEnter record ID to search: ";
 
-    cout << "\nEnter record ID to search: ";
-
-    if (!(cin >> id)) {
-        clearInput();
-        cout << "Invalid ID!\n";
-        break;
-    }
-
-    if (simulationIndex.search(id, result)) {
-
-        cout << "\nRecord found!\n";
-
-        cout << "\nRecord ID: " << result.id;
-        cout << "\nScenario: " << result.scenarioName;
-        cout << "\nAffected Sector: " << result.affectedSector;
-        cout << "\nInitial Shock: " << result.initialShock << "%";
-        cout << "\nAffected Sectors: " << result.affectedSectors;
-
-        cout << "\n";
-
-    }
-    else {
-        cout << "\nRecord not found.\n";
-    }
-
-    break;
-}
-            case 0:
-                cout << "\nThank you for using ShockWise!\n";
+            if (!(cin >> id))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
                 break;
+            }
 
-            default:
-                cout << "\nInvalid menu choice! Try again.\n";
+            if (simulationIndex.search(id, result))
+            {
+
+                cout << "\nRecord found!\n";
+
+                cout << "\nRecord ID: " << result.id;
+                cout << "\nScenario: " << result.scenarioName;
+                cout << "\nAffected Sector: " << result.affectedSector;
+                cout << "\nInitial Shock: " << result.initialShock << "%";
+                cout << "\nAffected Sectors: " << result.affectedSectors;
+
+                cout << "\n";
+            }
+            else
+            {
+                cout << "\nRecord not found.\n";
+            }
+
+            break;
+        }
+        case 14:
+        {
+
+            SimulationRecord request;
+
+            cout << "\n--- ADD SIMULATION REQUEST ---\n";
+
+            cout << "Enter request ID: ";
+            if (!(cin >> request.id))
+            {
+                clearInput();
+                cout << "Invalid ID!\n";
+                break;
+            }
+
+            cout << "Enter scenario name: ";
+            getline(cin >> ws, request.scenarioName);
+
+            cout << "Enter affected sector: ";
+            getline(cin >> ws, request.affectedSector);
+
+            cout << "Enter initial shock percentage: ";
+            if (!(cin >> request.initialShock))
+            {
+                clearInput();
+                cout << "Invalid shock value!\n";
+                break;
+            }
+
+            cout << "Enter number of affected sectors: ";
+            if (!(cin >> request.affectedSectors))
+            {
+                clearInput();
+                cout << "Invalid number!\n";
+                break;
+            }
+
+            if (request.id <= 0 ||
+                request.initialShock < 0 ||
+                request.affectedSectors < 0)
+            {
+
+                cout << "Invalid values. Please enter non-negative values and a positive ID.\n";
+                break;
+            }
+
+            simulationQueue.enqueue(request);
+
+            break;
+        }
+        case 15:
+        {
+
+            SimulationRecord request;
+
+            if (simulationQueue.dequeue(request))
+            {
+
+                cout << "\n===== PROCESSED REQUEST =====\n";
+
+                cout << "Request ID: " << request.id << "\n";
+                cout << "Scenario: " << request.scenarioName << "\n";
+                cout << "Affected Sector: " << request.affectedSector << "\n";
+                cout << "Initial Shock: " << request.initialShock << "%\n";
+
+                cout << "Affected Sectors: "
+                     << request.affectedSectors << "\n";
+
+                cout << "\nRequest has been removed from pending queue.\n";
+            }
+
+            break;
+        }
+        case 16:
+
+            cout << "\nTotal pending requests: "
+                 << simulationQueue.getCount() << "\n";
+
+            simulationQueue.display();
+
+            break;
+        case 0:
+            cout << "\nThank you for using ShockWise!\n";
+            break;
+
+        default:
+            cout << "\nInvalid menu choice! Try again.\n";
         }
 
     } while (choice != 0);
