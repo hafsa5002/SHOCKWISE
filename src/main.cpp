@@ -53,6 +53,8 @@ void displayMenu()
     cout << "25. View Household Impact Report\n";
     cout << "26. Sort Households by Vulnerability\n";
     cout << "27. Search Household by ID\n";
+    cout << "28. Save Household Records to File\n";
+    cout << "29. Load Household Records from File\n";
     cout << "0. Exit\n";
     cout << "=======================================\n";
     cout << "Enter your choice: ";
@@ -668,6 +670,18 @@ case 27: {
 
     break;
 }
+case 28:
+
+    householdManager.saveToFile();
+
+    break;
+
+
+case 29:
+
+    householdManager.loadFromFile();
+
+    break;
         case 0:
             cout << "\nThank you for using ShockWise!\n";
             break;

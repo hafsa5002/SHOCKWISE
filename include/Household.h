@@ -43,6 +43,8 @@ public:
     int getCount() const;
 
     bool isEmpty() const;
+    bool saveToFile() const;
+bool loadFromFile();
 };
 
 #endif

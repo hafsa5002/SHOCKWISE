@@ -2,7 +2,8 @@
 #include <iostream>
 #include <iomanip>
 #include <algorithm>
-
+#include <fstream>
+#include <sstream>
 using namespace std;
 
 HouseholdManager::HouseholdManager() {
@@ -190,4 +191,134 @@ int HouseholdManager::getCount() const {
 
 bool HouseholdManager::isEmpty() const {
     return count == 0;
+}
+// Save all household records to a text file
+bool HouseholdManager::saveToFile() const {
+
+    ofstream file("data/households.txt");
+
+    if (!file.is_open()) {
+        cout << "\nUnable to open household file for writing.\n";
+        cout << "Make sure the data folder exists.\n";
+        return false;
+    }
+
+    for (int i = 0; i < count; i++) {
+
+        file << households[i].id << "|"
+             << households[i].name << "|"
+             << households[i].monthlyIncome << "|"
+             << households[i].energyExpense << "|"
+             << households[i].transportExpense << "|"
+             << households[i].foodExpense << "|"
+             << households[i].newTotalExpenses << "|"
+             << households[i].disposableIncome << "|"
+             << households[i].vulnerabilityScore << "\n";
+    }
+
+    file.close();
+
+    cout << "\nHousehold records saved successfully!\n";
+
+    return true;
+}
+
+
+// Load household records from a text file
+bool HouseholdManager::loadFromFile() {
+
+    ifstream file("data/households.txt");
+
+    if (!file.is_open()) {
+        cout << "\nHousehold file not found.\n";
+        cout << "Save household records first.\n";
+        return false;
+    }
+
+    Household loadedHouseholds[MAX_HOUSEHOLDS];
+    int loadedCount = 0;
+
+    string line;
+
+    while (getline(file, line)) {
+
+        if (loadedCount >= MAX_HOUSEHOLDS) {
+            cout << "\nMaximum household capacity reached.\n";
+            break;
+        }
+
+        stringstream ss(line);
+
+        string fields[9];
+        bool validLine = true;
+
+        for (int i = 0; i < 9; i++) {
+
+            if (!getline(ss, fields[i], '|')) {
+                validLine = false;
+                break;
+            }
+        }
+
+        if (!validLine) {
+            cout << "\nSkipping an invalid record in the file.\n";
+            continue;
+        }
+
+        try {
+
+            Household h;
+
+            h.id = stoi(fields[0]);
+            h.name = fields[1];
+            h.monthlyIncome = stod(fields[2]);
+            h.energyExpense = stod(fields[3]);
+            h.transportExpense = stod(fields[4]);
+            h.foodExpense = stod(fields[5]);
+            h.newTotalExpenses = stod(fields[6]);
+            h.disposableIncome = stod(fields[7]);
+            h.vulnerabilityScore = stod(fields[8]);
+
+            if (h.id <= 0 || h.monthlyIncome <= 0 ||
+                h.energyExpense < 0 || h.transportExpense < 0 ||
+                h.foodExpense < 0) {
+                cout << "\nSkipping an invalid household record.\n";
+                continue;
+            }
+
+            bool duplicate = false;
+
+            for (int i = 0; i < loadedCount; i++) {
+                if (loadedHouseholds[i].id == h.id) {
+                    duplicate = true;
+                    break;
+                }
+            }
+
+            if (duplicate) {
+                cout << "\nSkipping duplicate household ID.\n";
+                continue;
+            }
+
+            loadedHouseholds[loadedCount] = h;
+            loadedCount++;
+        }
+        catch (...) {
+            cout << "\nSkipping a record with invalid numeric data.\n";
+        }
+    }
+
+    file.close();
+
+    // Replace current records only after reading the file
+    for (int i = 0; i < loadedCount; i++) {
+        households[i] = loadedHouseholds[i];
+    }
+
+    count = loadedCount;
+
+    cout << "\n" << count
+         << " household records loaded successfully!\n";
+
+    return true;
 }
