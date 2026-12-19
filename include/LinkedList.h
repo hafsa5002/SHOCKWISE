@@ -42,6 +42,9 @@ public:
 
     bool isEmpty() const;
     int getCount() const;
+    bool saveToFile() const;
+     bool loadFromFile();
+     bool getRecordAt(int index, SimulationRecord& result) const;
 };
 
 #endif

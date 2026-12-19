@@ -1,7 +1,9 @@
 
 #include "../include/LinkedList.h"
 #include <iostream>
-
+#include <fstream>
+#include <sstream>
+#include <vector>
 using namespace std;
 
 LinkedList::LinkedList()
@@ -125,4 +127,140 @@ bool LinkedList::isEmpty() const
 int LinkedList::getCount() const
 {
     return count;
+}
+// Save simulation history to a text file
+bool LinkedList::saveToFile() const {
+
+    ofstream file("data/simulation_history.txt");
+
+    if (!file.is_open()) {
+        cout << "\nUnable to open simulation history file.\n";
+        cout << "Make sure the data folder exists.\n";
+        return false;
+    }
+
+    HistoryNode* current = head;
+
+    while (current != nullptr) {
+
+        file << current->data.id << "|"
+             << current->data.scenarioName << "|"
+             << current->data.affectedSector << "|"
+             << current->data.initialShock << "|"
+             << current->data.affectedSectors << "\n";
+
+        current = current->next;
+    }
+
+    file.close();
+
+    cout << "\nSimulation history saved successfully!\n";
+
+    return true;
+}
+
+
+// Load simulation history from a text file
+bool LinkedList::loadFromFile() {
+
+    ifstream file("data/simulation_history.txt");
+
+    if (!file.is_open()) {
+        cout << "\nSimulation history file not found.\n";
+        return false;
+    }
+
+    vector<SimulationRecord> loadedRecords;
+    string line;
+
+    while (getline(file, line)) {
+
+        stringstream ss(line);
+        string fields[5];
+        bool validLine = true;
+
+        for (int i = 0; i < 5; i++) {
+            if (!getline(ss, fields[i], '|')) {
+                validLine = false;
+                break;
+            }
+        }
+
+        if (!validLine) {
+            cout << "\nSkipping an invalid history record.\n";
+            continue;
+        }
+
+        try {
+
+            SimulationRecord record;
+
+            record.id = stoi(fields[0]);
+            record.scenarioName = fields[1];
+            record.affectedSector = fields[2];
+            record.initialShock = stod(fields[3]);
+            record.affectedSectors = stoi(fields[4]);
+
+            if (record.id <= 0 ||
+                record.initialShock < 0 ||
+                record.affectedSectors < 0) {
+
+                cout << "\nSkipping an invalid history record.\n";
+                continue;
+            }
+
+            bool duplicate = false;
+
+            for (const SimulationRecord& existing : loadedRecords) {
+                if (existing.id == record.id) {
+                    duplicate = true;
+                    break;
+                }
+            }
+
+            if (duplicate) {
+                cout << "\nSkipping duplicate simulation record ID.\n";
+                continue;
+            }
+
+            loadedRecords.push_back(record);
+        }
+        catch (...) {
+            cout << "\nSkipping a record with invalid numeric data.\n";
+        }
+    }
+
+    file.close();
+
+    // Replace current history with the loaded records
+    clear();
+
+    // Reverse insertion preserves the original newest-first order
+    for (int i = static_cast<int>(loadedRecords.size()) - 1;
+         i >= 0; i--) {
+
+        addRecord(loadedRecords[i]);
+    }
+
+    cout << "\n" << loadedRecords.size()
+         << " simulation records loaded successfully!\n";
+
+    return true;
+}
+bool LinkedList::getRecordAt(
+    int index, SimulationRecord& result) const {
+
+    if (index < 0 || index >= count) {
+        return false;
+    }
+
+    HistoryNode* current = head;
+
+    for (int i = 0; i < index; i++) {
+        current = current->next;
+    }
+
+    result = current->data;
+
+    return true;
 }

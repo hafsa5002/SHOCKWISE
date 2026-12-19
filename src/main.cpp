@@ -55,6 +55,8 @@ void displayMenu()
     cout << "27. Search Household by ID\n";
     cout << "28. Save Household Records to File\n";
     cout << "29. Load Household Records from File\n";
+    cout << "30. Save Simulation History to File\n";
+cout << "31. Load Simulation History from File\n";
     cout << "0. Exit\n";
     cout << "=======================================\n";
     cout << "Enter your choice: ";
@@ -682,6 +684,35 @@ case 29:
     householdManager.loadFromFile();
 
     break;
+    case 30:
+
+    simulationHistory.saveToFile();
+
+    break;
+
+
+case 31: {
+
+    if (simulationHistory.loadFromFile()) {
+
+        // Clear old BST records
+        simulationIndex.clear();
+
+        // Rebuild BST from loaded Linked List records
+        for (int i = 0; i < simulationHistory.getCount(); i++) {
+
+            SimulationRecord record;
+
+            if (simulationHistory.getRecordAt(i, record)) {
+                simulationIndex.insert(record);
+            }
+        }
+
+        cout << "\nBST synchronised with simulation history.\n";
+    }
+
+    break;
+}
         case 0:
             cout << "\nThank you for using ShockWise!\n";
             break;
