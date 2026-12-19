@@ -7,6 +7,7 @@
 #include "../include/BST.h"
 #include "../include/Queue.h"
 #include "../include/Stack.h"
+#include "../include/MaxHeap.h"
 
 using namespace std;
 
@@ -43,6 +44,9 @@ void displayMenu()
     cout << "17. View Processed Requests (Stack)\n";
     cout << "18. Retrieve Most Recently Processed Request\n";
     cout << "19. View Stack Size\n";
+    cout << "20. Add Sector Impact Score to Max Heap\n";
+    cout << "21. View Sector Impact Rankings\n";
+    cout << "22. Extract Highest Impact Sector\n";
     cout << "0. Exit\n";
     cout << "=======================================\n";
     cout << "Enter your choice: ";
@@ -63,6 +67,7 @@ LinkedList simulationHistory;
 BST simulationIndex;
 Queue simulationQueue;
 Stack processedStack;
+MaxHeap sectorImpactHeap;
     // Predefined economic sectors
     economicGraph.addSector(1, "Energy");
     economicGraph.addSector(2, "Transportation");
@@ -494,6 +499,55 @@ case 19:
          << processedStack.getCount() << "\n";
 
     break;
+    case 20: {
+
+    string sectorName;
+    double impactScore;
+
+    cout << "\nEnter sector name: ";
+    getline(cin >> ws, sectorName);
+
+    cout << "Enter simulated impact score: ";
+
+    if (!(cin >> impactScore)) {
+        cout << "\nInvalid impact score.\n";
+        clearInput();
+        break;
+    }
+
+    sectorImpactHeap.insert(sectorName, impactScore);
+
+    break;
+}
+
+
+case 21:
+
+    sectorImpactHeap.display();
+
+    cout << "\nTotal sectors ranked: "
+         << sectorImpactHeap.getSize() << "\n";
+
+    break;
+
+
+case 22: {
+
+    ImpactItem highestImpact;
+
+    if (sectorImpactHeap.extractMax(highestImpact)) {
+
+        cout << "\n===== HIGHEST IMPACT SECTOR =====\n";
+
+        cout << "Sector: "
+             << highestImpact.sectorName << "\n";
+
+        cout << "Impact Score: "
+             << highestImpact.impactScore << "\n";
+    }
+
+    break;
+}
         case 0:
             cout << "\nThank you for using ShockWise!\n";
             break;
