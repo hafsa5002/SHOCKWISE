@@ -8,6 +8,7 @@
 #include "../include/Queue.h"
 #include "../include/Stack.h"
 #include "../include/MaxHeap.h"
+#include "../include/Household.h"
 
 using namespace std;
 
@@ -47,6 +48,11 @@ void displayMenu()
     cout << "20. Add Sector Impact Score to Max Heap\n";
     cout << "21. View Sector Impact Rankings\n";
     cout << "22. Extract Highest Impact Sector\n";
+    cout << "23. Add Household Record\n";
+    cout << "24. Simulate Household Economic Impact\n";
+    cout << "25. View Household Impact Report\n";
+    cout << "26. Sort Households by Vulnerability\n";
+    cout << "27. Search Household by ID\n";
     cout << "0. Exit\n";
     cout << "=======================================\n";
     cout << "Enter your choice: ";
@@ -68,6 +74,7 @@ BST simulationIndex;
 Queue simulationQueue;
 Stack processedStack;
 MaxHeap sectorImpactHeap;
+HouseholdManager householdManager;
     // Predefined economic sectors
     economicGraph.addSector(1, "Energy");
     economicGraph.addSector(2, "Transportation");
@@ -544,6 +551,119 @@ case 22: {
 
         cout << "Impact Score: "
              << highestImpact.impactScore << "\n";
+    }
+
+    break;
+}
+case 23: {
+
+    Household household;
+
+    cout << "\nEnter Household ID: ";
+    if (!(cin >> household.id)) {
+        cout << "\nInvalid ID.\n";
+        clearInput();
+        break;
+    }
+
+    cout << "Enter Household Name: ";
+    getline(cin >> ws, household.name);
+
+    cout << "Enter Monthly Income (Rs.): ";
+    if (!(cin >> household.monthlyIncome)) {
+        cout << "\nInvalid income.\n";
+        clearInput();
+        break;
+    }
+
+    cout << "Enter Monthly Energy Expenses (Rs.): ";
+    if (!(cin >> household.energyExpense)) {
+        cout << "\nInvalid expense.\n";
+        clearInput();
+        break;
+    }
+
+    cout << "Enter Monthly Transportation Expenses (Rs.): ";
+    if (!(cin >> household.transportExpense)) {
+        cout << "\nInvalid expense.\n";
+        clearInput();
+        break;
+    }
+
+    cout << "Enter Monthly Food Expenses (Rs.): ";
+    if (!(cin >> household.foodExpense)) {
+        cout << "\nInvalid expense.\n";
+        clearInput();
+        break;
+    }
+
+    householdManager.addHousehold(household);
+
+    break;
+}
+
+
+case 24: {
+
+    double shock;
+
+    cout << "\nEnter energy price increase percentage: ";
+
+    if (!(cin >> shock)) {
+        cout << "\nInvalid shock percentage.\n";
+        clearInput();
+        break;
+    }
+
+    householdManager.simulateImpact(shock);
+
+    break;
+}
+
+
+case 25:
+
+    householdManager.displayHouseholds();
+
+    break;
+
+
+case 26:
+
+    householdManager.sortByVulnerability();
+
+    householdManager.displayHouseholds();
+
+    break;
+
+
+case 27: {
+
+    int id;
+    Household found;
+
+    cout << "\nEnter Household ID to search: ";
+
+    if (!(cin >> id)) {
+        cout << "\nInvalid ID.\n";
+        clearInput();
+        break;
+    }
+
+    if (householdManager.searchHousehold(id, found)) {
+
+        cout << "\n===== HOUSEHOLD FOUND =====\n";
+
+        cout << "ID: " << found.id << "\n";
+        cout << "Name: " << found.name << "\n";
+        cout << "Monthly Income: Rs. " << found.monthlyIncome << "\n";
+        cout << "New Monthly Expenses: Rs. " << found.newTotalExpenses << "\n";
+        cout << "Disposable Income: Rs. " << found.disposableIncome << "\n";
+        cout << "Vulnerability Score: "
+             << found.vulnerabilityScore << "%\n";
+    }
+    else {
+        cout << "\nHousehold not found.\n";
     }
 
     break;
