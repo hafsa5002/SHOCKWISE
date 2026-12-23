@@ -56,7 +56,7 @@ void displayMenu()
     cout << "28. Save Household Records to File\n";
     cout << "29. Load Household Records from File\n";
     cout << "30. Save Simulation History to File\n";
-cout << "31. Load Simulation History from File\n";
+    cout << "31. Load Simulation History from File\n";
     cout << "0. Exit\n";
     cout << "=======================================\n";
     cout << "Enter your choice: ";
@@ -72,13 +72,13 @@ void clearInput()
 int main()
 {
 
-Graph economicGraph;
-LinkedList simulationHistory;
-BST simulationIndex;
-Queue simulationQueue;
-Stack processedStack;
-MaxHeap sectorImpactHeap;
-HouseholdManager householdManager;
+    Graph economicGraph;
+    LinkedList simulationHistory;
+    BST simulationIndex;
+    Queue simulationQueue;
+    Stack processedStack;
+    MaxHeap sectorImpactHeap;
+    HouseholdManager householdManager;
     // Predefined economic sectors
     economicGraph.addSector(1, "Energy");
     economicGraph.addSector(2, "Transportation");
@@ -223,7 +223,7 @@ HouseholdManager householdManager;
             int id;
             double magnitude;
 
-            cout << "Enter initial sector ID: ";
+            cout << "\nEnter initial sector ID: ";
 
             if (!(cin >> id))
             {
@@ -241,10 +241,72 @@ HouseholdManager householdManager;
                 break;
             }
 
+            if (magnitude < 0)
+            {
+                cout << "\nShock magnitude cannot be negative!\n";
+                break;
+            }
+
+            // STEP 1: Display graph shock propagation
             economicGraph.propagateShock(id, magnitude);
+
+            // STEP 2: Get sector impact values
+            string sectorNames[MAX_SECTORS];
+            double impactValues[MAX_SECTORS];
+            int resultCount = 0;
+
+            economicGraph.getShockImpacts(
+                id,
+                magnitude,
+                sectorNames,
+                impactValues,
+                resultCount);
+
+            // STEP 3: Rank affected sectors using Max Heap
+            MaxHeap impactHeap;
+
+            for (int i = 0; i < resultCount; i++)
+            {
+                impactHeap.insert(sectorNames[i], impactValues[i]);
+            }
+
+            cout << "\n========== SECTOR IMPACT RANKING ==========\n";
+
+            ImpactItem highestImpact;
+
+            int rank = 1;
+
+            while (impactHeap.extractMax(highestImpact))
+            {
+
+                cout << rank << ". "
+                     << highestImpact.sectorName
+                     << " - "
+                     << highestImpact.impactScore
+                     << "% impact\n";
+
+                rank++;
+            }
+
+            // STEP 4: Calculate household impact for an energy shock
+            if (id == 1)
+            {
+
+                cout << "\n========== HOUSEHOLD IMPACT ==========\n";
+
+                householdManager.simulateImpact(magnitude);
+
+                householdManager.displayHouseholds();
+            }
+            else
+            {
+
+                cout << "\nHousehold impact calculation is currently "
+                     << "configured for Energy sector shocks (ID 1).\n";
+            }
+
             break;
         }
-
         // Add a sample history record
         case 8:
         {
@@ -461,8 +523,8 @@ HouseholdManager householdManager;
 
                 cout << "Affected Sectors: "
                      << request.affectedSectors << "\n";
-                  
-                     processedStack.push(request);
+
+                processedStack.push(request);
 
                 cout << "\nRequest has been removed from pending queue.\n";
             }
@@ -478,241 +540,253 @@ HouseholdManager householdManager;
 
             break;
 
-            case 17:
+        case 17:
 
-    processedStack.display();
+            processedStack.display();
 
-    break;
+            break;
 
+        case 18:
+        {
 
-case 18: {
+            SimulationRecord request;
 
-    SimulationRecord request;
+            if (processedStack.pop(request))
+            {
 
-    if (processedStack.pop(request)) {
+                cout << "\n===== MOST RECENTLY PROCESSED REQUEST =====\n";
 
-        cout << "\n===== MOST RECENTLY PROCESSED REQUEST =====\n";
-
-        cout << "Request ID: " << request.id << "\n";
-        cout << "Scenario: " << request.scenarioName << "\n";
-        cout << "Affected Sector: " << request.affectedSector << "\n";
-        cout << "Initial Shock: " << request.initialShock << "%\n";
-        cout << "Affected Sectors: " << request.affectedSectors << "\n";
-    }
-
-    break;
-}
-
-
-case 19:
-
-    cout << "\nTotal processed requests in stack: "
-         << processedStack.getCount() << "\n";
-
-    break;
-    case 20: {
-
-    string sectorName;
-    double impactScore;
-
-    cout << "\nEnter sector name: ";
-    getline(cin >> ws, sectorName);
-
-    cout << "Enter simulated impact score: ";
-
-    if (!(cin >> impactScore)) {
-        cout << "\nInvalid impact score.\n";
-        clearInput();
-        break;
-    }
-
-    sectorImpactHeap.insert(sectorName, impactScore);
-
-    break;
-}
-
-
-case 21:
-
-    sectorImpactHeap.display();
-
-    cout << "\nTotal sectors ranked: "
-         << sectorImpactHeap.getSize() << "\n";
-
-    break;
-
-
-case 22: {
-
-    ImpactItem highestImpact;
-
-    if (sectorImpactHeap.extractMax(highestImpact)) {
-
-        cout << "\n===== HIGHEST IMPACT SECTOR =====\n";
-
-        cout << "Sector: "
-             << highestImpact.sectorName << "\n";
-
-        cout << "Impact Score: "
-             << highestImpact.impactScore << "\n";
-    }
-
-    break;
-}
-case 23: {
-
-    Household household;
-
-    cout << "\nEnter Household ID: ";
-    if (!(cin >> household.id)) {
-        cout << "\nInvalid ID.\n";
-        clearInput();
-        break;
-    }
-
-    cout << "Enter Household Name: ";
-    getline(cin >> ws, household.name);
-
-    cout << "Enter Monthly Income (Rs.): ";
-    if (!(cin >> household.monthlyIncome)) {
-        cout << "\nInvalid income.\n";
-        clearInput();
-        break;
-    }
-
-    cout << "Enter Monthly Energy Expenses (Rs.): ";
-    if (!(cin >> household.energyExpense)) {
-        cout << "\nInvalid expense.\n";
-        clearInput();
-        break;
-    }
-
-    cout << "Enter Monthly Transportation Expenses (Rs.): ";
-    if (!(cin >> household.transportExpense)) {
-        cout << "\nInvalid expense.\n";
-        clearInput();
-        break;
-    }
-
-    cout << "Enter Monthly Food Expenses (Rs.): ";
-    if (!(cin >> household.foodExpense)) {
-        cout << "\nInvalid expense.\n";
-        clearInput();
-        break;
-    }
-
-    householdManager.addHousehold(household);
-
-    break;
-}
-
-
-case 24: {
-
-    double shock;
-
-    cout << "\nEnter energy price increase percentage: ";
-
-    if (!(cin >> shock)) {
-        cout << "\nInvalid shock percentage.\n";
-        clearInput();
-        break;
-    }
-
-    householdManager.simulateImpact(shock);
-
-    break;
-}
-
-
-case 25:
-
-    householdManager.displayHouseholds();
-
-    break;
-
-
-case 26:
-
-    householdManager.sortByVulnerability();
-
-    householdManager.displayHouseholds();
-
-    break;
-
-
-case 27: {
-
-    int id;
-    Household found;
-
-    cout << "\nEnter Household ID to search: ";
-
-    if (!(cin >> id)) {
-        cout << "\nInvalid ID.\n";
-        clearInput();
-        break;
-    }
-
-    if (householdManager.searchHousehold(id, found)) {
-
-        cout << "\n===== HOUSEHOLD FOUND =====\n";
-
-        cout << "ID: " << found.id << "\n";
-        cout << "Name: " << found.name << "\n";
-        cout << "Monthly Income: Rs. " << found.monthlyIncome << "\n";
-        cout << "New Monthly Expenses: Rs. " << found.newTotalExpenses << "\n";
-        cout << "Disposable Income: Rs. " << found.disposableIncome << "\n";
-        cout << "Vulnerability Score: "
-             << found.vulnerabilityScore << "%\n";
-    }
-    else {
-        cout << "\nHousehold not found.\n";
-    }
-
-    break;
-}
-case 28:
-
-    householdManager.saveToFile();
-
-    break;
-
-
-case 29:
-
-    householdManager.loadFromFile();
-
-    break;
-    case 30:
-
-    simulationHistory.saveToFile();
-
-    break;
-
-
-case 31: {
-
-    if (simulationHistory.loadFromFile()) {
-
-        // Clear old BST records
-        simulationIndex.clear();
-
-        // Rebuild BST from loaded Linked List records
-        for (int i = 0; i < simulationHistory.getCount(); i++) {
-
-            SimulationRecord record;
-
-            if (simulationHistory.getRecordAt(i, record)) {
-                simulationIndex.insert(record);
+                cout << "Request ID: " << request.id << "\n";
+                cout << "Scenario: " << request.scenarioName << "\n";
+                cout << "Affected Sector: " << request.affectedSector << "\n";
+                cout << "Initial Shock: " << request.initialShock << "%\n";
+                cout << "Affected Sectors: " << request.affectedSectors << "\n";
             }
+
+            break;
         }
 
-        cout << "\nBST synchronised with simulation history.\n";
-    }
+        case 19:
 
-    break;
-}
+            cout << "\nTotal processed requests in stack: "
+                 << processedStack.getCount() << "\n";
+
+            break;
+        case 20:
+        {
+
+            string sectorName;
+            double impactScore;
+
+            cout << "\nEnter sector name: ";
+            getline(cin >> ws, sectorName);
+
+            cout << "Enter simulated impact score: ";
+
+            if (!(cin >> impactScore))
+            {
+                cout << "\nInvalid impact score.\n";
+                clearInput();
+                break;
+            }
+
+            sectorImpactHeap.insert(sectorName, impactScore);
+
+            break;
+        }
+
+        case 21:
+
+            sectorImpactHeap.display();
+
+            cout << "\nTotal sectors ranked: "
+                 << sectorImpactHeap.getSize() << "\n";
+
+            break;
+
+        case 22:
+        {
+
+            ImpactItem highestImpact;
+
+            if (sectorImpactHeap.extractMax(highestImpact))
+            {
+
+                cout << "\n===== HIGHEST IMPACT SECTOR =====\n";
+
+                cout << "Sector: "
+                     << highestImpact.sectorName << "\n";
+
+                cout << "Impact Score: "
+                     << highestImpact.impactScore << "\n";
+            }
+
+            break;
+        }
+        case 23:
+        {
+
+            Household household;
+
+            cout << "\nEnter Household ID: ";
+            if (!(cin >> household.id))
+            {
+                cout << "\nInvalid ID.\n";
+                clearInput();
+                break;
+            }
+
+            cout << "Enter Household Name: ";
+            getline(cin >> ws, household.name);
+
+            cout << "Enter Monthly Income (Rs.): ";
+            if (!(cin >> household.monthlyIncome))
+            {
+                cout << "\nInvalid income.\n";
+                clearInput();
+                break;
+            }
+
+            cout << "Enter Monthly Energy Expenses (Rs.): ";
+            if (!(cin >> household.energyExpense))
+            {
+                cout << "\nInvalid expense.\n";
+                clearInput();
+                break;
+            }
+
+            cout << "Enter Monthly Transportation Expenses (Rs.): ";
+            if (!(cin >> household.transportExpense))
+            {
+                cout << "\nInvalid expense.\n";
+                clearInput();
+                break;
+            }
+
+            cout << "Enter Monthly Food Expenses (Rs.): ";
+            if (!(cin >> household.foodExpense))
+            {
+                cout << "\nInvalid expense.\n";
+                clearInput();
+                break;
+            }
+
+            householdManager.addHousehold(household);
+
+            break;
+        }
+
+        case 24:
+        {
+
+            double shock;
+
+            cout << "\nEnter energy price increase percentage: ";
+
+            if (!(cin >> shock))
+            {
+                cout << "\nInvalid shock percentage.\n";
+                clearInput();
+                break;
+            }
+
+            householdManager.simulateImpact(shock);
+
+            break;
+        }
+
+        case 25:
+
+            householdManager.displayHouseholds();
+
+            break;
+
+        case 26:
+
+            householdManager.sortByVulnerability();
+
+            householdManager.displayHouseholds();
+
+            break;
+
+        case 27:
+        {
+
+            int id;
+            Household found;
+
+            cout << "\nEnter Household ID to search: ";
+
+            if (!(cin >> id))
+            {
+                cout << "\nInvalid ID.\n";
+                clearInput();
+                break;
+            }
+
+            if (householdManager.searchHousehold(id, found))
+            {
+
+                cout << "\n===== HOUSEHOLD FOUND =====\n";
+
+                cout << "ID: " << found.id << "\n";
+                cout << "Name: " << found.name << "\n";
+                cout << "Monthly Income: Rs. " << found.monthlyIncome << "\n";
+                cout << "New Monthly Expenses: Rs. " << found.newTotalExpenses << "\n";
+                cout << "Disposable Income: Rs. " << found.disposableIncome << "\n";
+                cout << "Vulnerability Score: "
+                     << found.vulnerabilityScore << "%\n";
+            }
+            else
+            {
+                cout << "\nHousehold not found.\n";
+            }
+
+            break;
+        }
+        case 28:
+
+            householdManager.saveToFile();
+
+            break;
+
+        case 29:
+
+            householdManager.loadFromFile();
+
+            break;
+        case 30:
+
+            simulationHistory.saveToFile();
+
+            break;
+
+        case 31:
+        {
+
+            if (simulationHistory.loadFromFile())
+            {
+
+                // Clear old BST records
+                simulationIndex.clear();
+
+                // Rebuild BST from loaded Linked List records
+                for (int i = 0; i < simulationHistory.getCount(); i++)
+                {
+
+                    SimulationRecord record;
+
+                    if (simulationHistory.getRecordAt(i, record))
+                    {
+                        simulationIndex.insert(record);
+                    }
+                }
+
+                cout << "\nBST synchronised with simulation history.\n";
+            }
+
+            break;
+        }
         case 0:
             cout << "\nThank you for using ShockWise!\n";
             break;

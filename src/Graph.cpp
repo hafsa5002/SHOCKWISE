@@ -294,3 +294,70 @@ void Graph::propagateShock(int startID, double magnitude) {
         }
     }
 }
+// Calculate sector impacts and return them to main.cpp
+void Graph::getShockImpacts(
+    int startID,
+    double magnitude,
+    string sectorNames[],
+    double impactValues[],
+    int& resultCount
+) {
+
+    resultCount = 0;
+
+    int start = findSectorIndex(startID);
+
+    if (start == -1 || magnitude < 0) {
+        return;
+    }
+
+    bool visited[MAX_SECTORS] = {false};
+    double impacts[MAX_SECTORS] = {0};
+
+    int queue[MAX_SECTORS];
+    int front = 0;
+    int rear = 0;
+
+    impacts[start] = magnitude;
+    visited[start] = true;
+
+    queue[rear++] = start;
+
+    while (front < rear) {
+
+        int currentIndex = queue[front++];
+
+        Edge* current = vertices[currentIndex].head;
+
+        while (current != nullptr) {
+
+            int nextIndex = current->destination;
+
+            if (!visited[nextIndex]) {
+
+                double nextImpact =
+                    impacts[currentIndex] * current->weight;
+
+                impacts[nextIndex] = nextImpact;
+
+                visited[nextIndex] = true;
+
+                queue[rear++] = nextIndex;
+            }
+
+            current = current->next;
+        }
+    }
+
+    // Copy affected sector names and impacts into output arrays
+    for (int i = 0; i < vertexCount; i++) {
+
+        if (visited[i]) {
+
+            sectorNames[resultCount] = vertices[i].name;
+            impactValues[resultCount] = impacts[i];
+
+            resultCount++;
+        }
+    }
+}

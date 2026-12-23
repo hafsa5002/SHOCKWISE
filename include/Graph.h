@@ -55,6 +55,13 @@ public:
     void DFS(int startID);
 
     void propagateShock(int startID, double magnitude);
+    void getShockImpacts(
+    int startID,
+    double magnitude,
+    string sectorNames[],
+    double impactValues[],
+    int& resultCount
+);
 };
 
 #endif
